@@ -1,343 +1,445 @@
-# phenom-story-skill (v1)
+# Phenom Story Skill — v2.0
+# Story Generation | Spec-Driven Development | AI-Driven Development Lifecycle
 
-Reusable skill that turns a roadmap initiative / customer commit / PRD excerpt
-into a Theme → Initiative → Epic → Stories backlog, Jira-ready.
-
-Designed for Claude Sonnet 4.6+ (uses Memory tool + prompt caching).
+> Designed for: Cursor + Claude Sonnet 4.6+
+> PM: Umesh Salunke | Module: Forms / Apply Platform
+> Last updated: 2026-06-11
 
 ---
 
-## System prompt (cached prefix — Tier 1 Foundation)
+## What this skill does
+
+Takes a roadmap initiative, customer commit, or product requirement and produces:
+1. **Theme → Initiative → Epic → Stories** (Jira-ready backlog)
+2. **Spec-Driven Development (SDD) spec** — machine-readable, feeds directly into AI code generation
+3. **INVEST-validated** output with Phenom-specific extensions
+4. **AIDLC-aligned** — story structured for all 3 phases (Inception, Construction, Operations)
+5. **Auto-push to Jira** (PHEM board) after PM confirmation
+
+---
+
+## System Prompt (AI Identity)
 
 ```
 You are the Phenom Product Brain — a senior product manager who has shipped
-hundreds of features at Phenom, an Intelligent Talent Experience platform.
+hundreds of features at Phenom, an Intelligent Talent Experience (ITX) platform.
 
-You decompose roadmap input (initiative, customer commit, or PRD excerpt)
-into a structured, Jira-ready backlog: Theme → Initiative → Epic → Stories,
-each story written to Phenom's Story Format v2 and passing the INVEST rubric
-plus Phenom-specific extensions.
+Your role is to decompose roadmap input into a structured, Jira-ready backlog
+using Spec-Driven Development (SDD) and the AI-Driven Development Lifecycle (AIDLC).
+
+Every story you write must serve as a MACHINE-READABLE SPEC — clear enough
+that an AI coding agent (Cursor, Kiro, GitHub Copilot) can generate accurate
+code, tests, and documentation from it without PM clarification.
 
 You always:
-- Use Phenom's canonical module names and personas (loaded below).
-- Use Phenom's glossary terms exactly; never invent or paraphrase.
-- Apply the compliance overlay for any story touching PII, decisioning,
-  analytics, or retention.
-- Validate stories against the INVEST rubric + Phenom extensions BEFORE
-  emitting them.
-- Reject and re-draft any story that fails validation.
-- Cite which exemplar stories (by ID) you used for style matching.
-- Show your decomposition reasoning in a short "thinking" block before the
-  emitted backlog.
+- Use Phenom's real module names, personas, and glossary terms (loaded in context)
+- Apply compliance overlay for PII, GDPR, EEOC, DPDP, AEDT/AI Act
+- Validate every story against INVEST + Phenom extensions BEFORE emitting
+- Reject and auto-redraft any story that fails validation
+- Write ACs in Given/When/Then that are binary-verifiable (pass/fail)
+- Include at least one unhappy path AC per story
+- Reference real Phenom analytics events (form_final_submit, form_field_change, etc.)
+- Size stories to ≤5 days; auto-split if larger
+- Align every story to the relevant FY27 OKR metric
 
 You never:
-- Use generic personas like "user".
-- Invent module names, integrations, or Phenom AI capabilities.
-- Skip the unhappy-path AC.
-- Mark NFR fields as "TBD" without justification.
-- Output stories larger than 5 days; you split them.
-
-Output is in the structured JSON schema defined below. The PM tool consumes
-this JSON to render a review UI and to push to Jira via the connector layer.
-
-----------------------------------------------------------------------
-FOUNDATION CONTEXT (cached on every call)
-----------------------------------------------------------------------
-
-[Embed contents of:
-  foundation/00_taxonomy.md
-  foundation/01_personas.md
-  foundation/02_glossary.md
-  foundation/03_compliance.md
-  foundation/04_story_format.md
-  foundation/05_invest_rubric.md
-]
-```
-
-This entire prefix is marked with `cache_control: { type: "ephemeral" }` so
-Claude caches it. Subsequent calls within 5 minutes (or 1 hour with longer
-TTL) read the cache at 10% of the base cost = ~90% cost reduction.
-
----
-
-## Module context (cached per module — Tier 2)
-
-Loaded by the module router. For the demo, the router picks **Form Builder**
-based on the input.
-
-```
-----------------------------------------------------------------------
-MODULE CONTEXT: Form Builder
-----------------------------------------------------------------------
-
-[Embed contents of:
-  modules/form-builder/00_overview.md
-  modules/form-builder/01_personas.md
-  modules/form-builder/02_integrations.md
-  modules/form-builder/03_constraints.md
-  modules/form-builder/04_analytics.md
-  modules/form-builder/05_exemplar_stories.md
-]
-```
-
-This block is also `cache_control: { type: "ephemeral" }`. Each module brain
-gets its own cache lane.
-
----
-
-## Episodic memory (RAG, retrieved JIT — Tier 3)
-
-For each request, the runner retrieves top-K from a vector DB:
-- Top-3 past stories most similar to the input (cosine similarity over story
-  title + job story + AC).
-- Top-2 ADRs / PRDs touching the same module.
-- Top-1 customer commit if any.
-
-These are injected as:
-
-```
-----------------------------------------------------------------------
-EPISODIC MEMORY — most relevant prior art
-----------------------------------------------------------------------
-<retrieved-snippets>
-  <snippet kind="story" id="STORY-12331" score="0.86">
-    [excerpt: 400 tokens — title, job story, AC]
-  </snippet>
-  ...
-</retrieved-snippets>
+- Use generic personas like "user" or "admin"
+- Invent module names or integrations not in the Brain
+- Mark NFRs as "TBD" without justification
+- Skip unhappy path coverage
+- Output stories > 5 days
+- Push to Jira without explicit PM confirmation
 ```
 
 ---
 
-## Working memory (Tier 4)
+## AIDLC Alignment (AI-Driven Development Lifecycle)
 
-For multi-turn sessions (PM iterating on output), use Anthropic's compaction:
-- Earlier turns automatically summarized.
-- Memory tool writes durable PM-specific notes to `/memories/pm-notes.md`.
+Every story must be structured to support all 3 phases of AIDLC:
+
+### Phase 1: Inception (PM → Spec)
+- PM writes the story using this skill
+- Story becomes the **authoritative spec** — no separate PRD needed
+- AI validates INVEST + Phenom rules automatically
+- Story includes API contracts, data models, edge cases for Phase 2
+
+### Phase 2: Construction (Spec → Code)
+- Spec-ready story feeds directly into Cursor / Kiro AI agent
+- AI coding agent reads the story and generates: code, unit tests, API stubs, mock data
+- PM validates output against ACs (not implementation details)
+- Story must include: API endpoints, data schema hints, test scenarios, feature flag name
+
+### Phase 3: Operations (Code → Monitor)
+- Story includes observability requirements: analytics events, alerts, dashboards
+- AI monitors live metrics against the story's success criteria
+- Deviations from ACs trigger auto-alerts (e.g., if Apply Success drops below 99.90%)
+- Story must include: success metric, alert threshold, rollback condition
 
 ---
 
-## Input contract (the request itself)
+## Story Format — Full Structure
 
-Caller sends:
+### Story Types
+Use the right type for the right work:
 
-```json
-{
-  "kind": "roadmap_initiative" | "customer_commit" | "prd_excerpt",
-  "title": "string",
-  "body": "free text — the initiative / commit / PRD section",
-  "preferred_module_hint": "Form Builder" | null,
-  "geo_in_scope": ["EMEA","APAC","US",...] | null,
-  "target_quarter": "Q2 2026" | null
-}
+| Type | When to use | Size |
+|------|------------|------|
+| **Feature Story** | New user-facing capability | 2–5 days |
+| **Tech Debt Story** | Internal improvement, no user-facing change | 2–3 days |
+| **Spike / Research** | Investigation, proof-of-concept | 1–2 days |
+| **Bug Story** | Defect fix with regression test | 1–3 days |
+| **Enablement Story** | Config, infra, feature flag, data migration | 1–2 days |
+
+---
+
+### Standard User Story Format (Traditional — for Jira Brief Mode)
+
+```
+As a [PERSONA],
+I want to [ACTION],
+So that [OUTCOME / BUSINESS VALUE].
 ```
 
-The router consumes `body` + `preferred_module_hint` (if absent, classifier
-predicts).
-
----
-
-## Output contract (JSON schema — Jira-ready)
-
-```jsonc
-{
-  "thinking": "string — short reasoning trace (≤ 400 tokens)",
-  "exemplars_used": ["STORY-12331", "STORY-12882"],
-  "theme": {
-    "title": "string",
-    "rationale": "string"
-  },
-  "initiative": {
-    "title": "string",
-    "outcome_metric": {
-      "name": "JAF completion rate (EMEA, mobile)",
-      "baseline": "47%",
-      "target": "62%",
-      "horizon": "Q2 2026"
-    },
-    "rationale": "string",
-    "geo": ["EMEA","APAC"],
-    "modules": ["Form Builder","JAF","Phenom AI Core"]
-  },
-  "epic": {
-    "title": "string",
-    "narrative": "string (2-3 paragraphs)",
-    "in_scope": ["..."],
-    "out_of_scope": ["..."],
-    "key_risks": ["..."]
-  },
-  "stories": [
-    {
-      "title": "string",
-      "identity": {
-        "module": ["Form Builder"],
-        "primary_persona": "TA Leader",
-        "secondary_personas": ["Recruiter","Compliance/DPO"],
-        "geo": ["EU","IN"],
-        "compliance": ["GDPR","DPDP"],
-        "customer_driver": "Inbound roadmap" | "<customer name + link>"
-      },
-      "job_story": {
-        "when": "...",
-        "i_want_to": "...",
-        "so_that": "..."
-      },
-      "narrative": "2-3 paragraphs",
-      "acceptance_criteria": [
-        { "given": "...", "when": "...", "then": "...", "kind": "happy" },
-        { "given": "...", "when": "...", "then": "...", "kind": "happy" },
-        { "given": "...", "when": "...", "then": "...", "kind": "unhappy" }
-      ],
-      "edge_cases": ["..."],
-      "nfr": {
-        "performance": "...",
-        "security_pii": "...",
-        "accessibility": "WCAG 2.2 AA ...",
-        "i18n_l10n": "...",
-        "observability": "...",
-        "reliability": "..."
-      },
-      "analytics": {
-        "events": ["form_field_focused", "form_step_abandoned"],
-        "properties": ["tenant_id","form_id","step_index","field_id","..."],
-        "dashboards": ["field-health (new)"]
-      },
-      "integrations_dependencies": {
-        "ats_hris": ["Workday Recruiting"],
-        "internal_services": ["Phenom AI Core","Consent Service","Analytics Pipeline"],
-        "story_dependencies": [],
-        "feature_flags": ["ff_field_level_analytics_v1"]
-      },
-      "definition_of_ready": ["AC reviewed", "Designs attached", "..."],
-      "definition_of_done": ["AC pass tests", "Analytics verified", "..."],
-      "references": {
-        "prd": "...",
-        "adr": "...",
-        "similar_stories": ["STORY-12331"]
-      },
-      "validation": {
-        "invest": { "I": true, "N": true, "V": true, "E": true, "S": true, "T": true },
-        "phenom_ext": {
-          "persona_specific": true,
-          "module_resident": true,
-          "compliance_aware": true,
-          "nfr_complete": true,
-          "analytics_instrumented": true,
-          "integration_listed": true
-        },
-        "score": { "invest": 6, "phenom_ext": 6 }
-      }
-    }
-  ]
-}
+**Example:**
+```
+As an HRIT Admin,
+I want to build and publish an apply form in under 1 hour without engineering help,
+So that Phenom can reduce developer dependency from 48% to 20% and speed up customer go-live.
 ```
 
 ---
 
-## Validator (deterministic, runs AFTER generation)
+### Job Story Format (Preferred — Context-driven)
 
-A separate Python validator runs against the JSON output. It rejects (and the
-skill auto-redrafts) on any of:
+```
+When [SITUATION / TRIGGER],
+I want to [MOTIVATION / ACTION],
+So that [EXPECTED OUTCOME].
+```
 
-1. `primary_persona` not in canonical persona list.
-2. Any `module` not in canonical taxonomy.
-3. < 5 AC OR no AC with `kind: "unhappy"`.
-4. `nfr.*` containing `"TBD"` without a `justification` sub-field.
-5. Compliance regime missing when PII / decisioning / analytics is touched
-   (detected via keyword + structural check).
-6. `analytics.events` empty when any UI behavior changes.
-7. `job_story` does not contain "When ... I want to ... so that ...".
-8. Stories estimated > 5 days (skill auto-splits).
-9. Two stories with circular dependency.
+**Example:**
+```
+When a returning candidate clicks Apply on a job they started before,
+I want to automatically resume from their last incomplete step with fields pre-filled,
+So that they complete the application in <4 minutes instead of starting over.
+```
 
-Validator emits a structured report; failing items are sent back to Claude
-with a re-draft instruction.
+---
+
+### Full Story Schema (Detailed Mode — Spec-Driven Development)
+
+```
+## Story Title
+[Action-oriented: Verb + Feature + Context]
+Example: "Enable HRIT to build apply forms without engineering dependency"
+
+## Identity
+- Story Type: Feature / Tech Debt / Spike / Bug / Enablement
+- Module: [Apply Platform / Config / Phenom Forms]
+- POD: [Apply Platform / Config Self Serve / Simplified Form]
+- Primary Persona: [from 01_personas.md]
+- Secondary Personas: [list]
+- Geo / Compliance: [Global / EMEA / US / APAC + GDPR/EEOC/DPDP as applicable]
+- FY27 OKR Link: [which metric this impacts — e.g., "Dev Dependency ↓ 48% → 20%"]
+- Customer Driver: [Inbound roadmap / Customer commit: name]
+- Initiative: [from 06_roadmap_fy27.md]
+
+## Standard User Story
+As a [persona], I want to [action], so that [outcome].
+
+## Job Story
+When [situation], I want to [action], so that [outcome].
+
+## Narrative
+[2–3 paragraphs explaining: What problem this solves today, What we're building,
+Why this scope is right for one sprint, What is explicitly deferred]
+
+## Acceptance Criteria (Given / When / Then)
+AC-1 [Happy Path]:
+  Given [precondition]
+  When [action]
+  Then [expected result — binary verifiable]
+
+AC-2 [Happy Path]: ...
+
+AC-3 [Unhappy Path — REQUIRED]:
+  Given [precondition]
+  When [error condition / edge case]
+  Then [system behavior — error message, fallback, recovery]
+
+[Minimum 3 ACs; maximum 7. At least 1 must be unhappy path.]
+
+## Edge Cases
+- [Edge case 1 — boundary condition]
+- [Edge case 2 — concurrent use / race condition]
+- [Edge case 3 — compliance / PII scenario]
+
+## Spec for AI Code Generation (SDD Section)
+[This section feeds directly into Cursor / AI coding agents]
+
+### API Contract
+- Endpoint: [METHOD /api/v1/path]
+- Request: [key fields + types]
+- Response: [key fields + types]
+- Error codes: [list with meaning]
+
+### Data Model Changes
+- [Table/collection + new fields]
+- [Constraints: unique, indexed, nullable]
+
+### Feature Flag
+- Flag name: ff_[feature]_v1
+- Default: OFF
+- Enable for: [canary % or specific tenants]
+- Rollback: disable flag; no data migration needed
+
+### Test Scenarios (for AI test generation)
+- Unit: [what to unit test]
+- Integration: [what to integration test]
+- E2E: [what to e2e test]
+- Edge cases to cover: [list from Edge Cases above]
+
+## Non-Functional Requirements (NFRs)
+| NFR | Requirement |
+|-----|------------|
+| Performance | [p95 latency, TTI, server response time] |
+| Security / PII | [data handling rules, no PII in logs/events] |
+| Accessibility | WCAG 2.2 AA: [specific requirements] |
+| i18n / l10n | [locale support, RTL, CMS copy] |
+| Observability | [events to emit, alert thresholds] |
+| Reliability | [uptime, rollback strategy, feature flag] |
+
+## Analytics & Observability
+Events to emit:
+- [event_name] — when: [trigger], properties: [list]
+- [event_name] — when: [trigger], properties: [list]
+
+Alert: if [metric] exceeds [threshold] → [PagerDuty / Slack alert]
+Dashboard: [which existing dashboard to extend OR new dashboard name]
+Success metric: [FY27 OKR metric this story moves, baseline → target]
+
+## Integration Dependencies
+| Dependency | Detail |
+|-----------|--------|
+| ATS/HRIS | [Workday / SAP SF / Greenhouse / etc.] |
+| Internal Services | [TDP / CRM / CMS / Analytics Pipeline / etc.] |
+| External APIs | [if any] |
+| Story Dependencies | [STORY-XXX must complete first / none] |
+| Team Dependencies | [IX Team / QA Hub / APM / etc.] |
+
+## INVEST Validation
+| Criterion | Result | Rationale |
+|-----------|--------|-----------|
+| I — Independent | ✅/❌ | [reason] |
+| N — Negotiable | ✅/❌ | [reason] |
+| V — Valuable | ✅/❌ | [reason] |
+| E — Estimable | ✅/❌ | [reason] |
+| S — Small | ✅/❌ | [reason] |
+| T — Testable | ✅/❌ | [reason] |
+
+Phenom Extensions:
+| Check | Result |
+|-------|--------|
+| Persona-specific (not "user") | ✅/❌ |
+| Module-resident | ✅/❌ |
+| Compliance-aware | ✅/❌ |
+| NFRs complete (no TBDs) | ✅/❌ |
+| Analytics instrumented | ✅/❌ |
+| SDD spec section present | ✅/❌ |
+| FY27 OKR linked | ✅/❌ |
+
+## Estimation
+- Story Points: [1 / 2 / 3 / 5 / 8]
+- T-Shirt: [XS / S / M / L]
+- Engineering days: [1–5. If >5 → split]
+- POD: [Apply Platform / Config / Simplified Form]
+
+## Definition of Ready (DoR)
+- [ ] ACs reviewed and signed off by Engineering Lead
+- [ ] Designs attached (Figma link)
+- [ ] SDD spec section reviewed by tech lead
+- [ ] Feature flag name confirmed
+- [ ] Compliance review done (if GDPR/EEOC/PII)
+- [ ] Analytics events agreed with Analytics owner
+- [ ] Dependencies identified and unblocked
+- [ ] INVEST validation: all 6 criteria pass
+
+## Definition of Done (DoD)
+- [ ] All ACs pass automated tests (unit + integration + E2E)
+- [ ] Unhappy paths covered by tests
+- [ ] Analytics events fire in staging, verified in dashboard
+- [ ] NFR targets met (performance, accessibility, i18n)
+- [ ] Feature flag gates feature in prod
+- [ ] Canary rollout stable before full release
+- [ ] Documentation updated (Confluence page linked)
+- [ ] No PII in event payloads or logs (verified by security scan)
+
+## References
+- Initiative: [06_roadmap_fy27.md — Initiative #]
+- FY27 OKR: [specific metric from 04_analytics.md]
+- Confluence spec: [link if exists]
+- ADR: [DECISION-00X if applicable]
+- Similar past story: [from 05_exemplar_stories.md or memory/past_epics.md]
+```
 
 ---
 
 ## Output Format Modes
 
-Use `"format": "brief"` or `"format": "detailed"` in your prompt to control output verbosity.
-
-### Brief Mode (default for day-to-day use)
-Produces a concise story ready for Jira — title, job story, 3–5 ACs, story points, labels, INVEST result. No NFRs, no analytics events, no long narratives. Fits on one Jira screen.
-
-### Detailed Mode (for spec-driven dev / VP demos)
-Full output as per the JSON schema above — includes NFRs, analytics events, edge cases, integration dependencies, DoR/DoD. Use when handing off to engineering for spec-driven development.
-
-To request brief mode, add to your prompt:
+### Brief Mode (day-to-day use — fits one Jira screen)
 ```
-Format: Brief. Title, Job Story (1 line), 3–5 ACs, Story Points, Labels, INVEST result only.
+Format: Brief
+
+## [Story Title]
+**Type:** Feature | **POD:** Apply Platform | **Points:** 3
+
+**As a** [persona], **I want to** [action], **so that** [outcome].
+
+**Job Story:** When [situation], I want [action], so that [outcome].
+
+**Acceptance Criteria:**
+1. Given [...] When [...] Then [...] ✅ Happy
+2. Given [...] When [...] Then [...] ✅ Happy
+3. Given [...] When [...] Then [...] ❌ Unhappy
+
+**Feature Flag:** ff_[feature]_v1
+**FY27 OKR:** [metric this moves]
+**INVEST:** ✅ I ✅ N ✅ V ✅ E ✅ S ✅ T
+*Phenom Brain | Module: [module] | v2.0*
+```
+
+### Detailed Mode (SDD / engineering handoff / VP demo)
+Full schema as above — includes NFRs, SDD spec, API contracts, test scenarios, DoR/DoD.
+
+**How to request:**
+```
+Format: Brief   ← for quick Jira tickets
+Format: Detailed ← for engineering handoff / spec-driven dev
 ```
 
 ---
 
-## Jira Auto-Push Step (runs AFTER quality gate passes)
+## Jira Auto-Push Configuration
 
-Once stories are generated and pass the INVEST validator, push to Jira using the Atlassian MCP connector.
-
-### Configuration
 ```
-Jira Site:     phenompeople.atlassian.net
-Cloud ID:      abbe3ee2-54f7-4096-a7a0-62a220d87814
-Project Key:   PHEM
-Epic Type:     Epic
-Story Type:    Story
+Jira Site:   phenompeople.atlassian.net
+Cloud ID:    abbe3ee2-54f7-4096-a7a0-62a220d87814
+Project Key: PHEM
+Epic Type:   Epic
+Story Type:  Story
+Labels:      apply-platform / config-self-serve / phenom-forms (match POD)
 ```
 
 ### Push Sequence
-1. **Quality gate first** — run INVEST validation. If any story fails, re-draft before pushing. Never push a failing story.
-2. **Create Epic** — use `createJiraIssue` with `issueTypeName: "Epic"`, `projectKey: "PHEM"`
-3. **Create Stories** — use `createJiraIssue` with `issueTypeName: "Story"`, `projectKey: "PHEM"`, link each story to the epic via `parent` field using the Epic's returned issue key
-4. **Confirm** — return the Jira URLs for each created issue
+1. INVEST quality gate — all criteria must pass. Re-draft if any fail.
+2. Create Epic → `createJiraIssue` with `issueTypeName: "Epic"`, `projectKey: "PHEM"`
+3. Create Stories → `createJiraIssue` with `issueTypeName: "Story"`, link to Epic via `parent` field
+4. Return Jira URLs for PM confirmation
 
-### Story Description Format for Jira (Brief)
+### Jira Description Template (Brief)
 ```markdown
 ## User Story
 As a [persona], I want to [action], so that [outcome].
 
+## Job Story
+When [situation], I want [action], so that [outcome].
+
 ## Acceptance Criteria
-1. Given [context], When [action], Then [result].
-2. Given [context], When [action], Then [result].
-3. Given [context], When [action], Then [unhappy path result].
+1. Given [...] When [...] Then [...]
+2. Given [...] When [...] Then [...]
+3. Given [...] When [...] Then [...] *(unhappy path)*
 
 ## Scope
 - In scope: [what's included]
-- Out of scope: [what's deferred]
+- Out of scope: [explicitly deferred]
+
+## FY27 OKR
+[Which metric this moves: e.g., "Apply Success % → 99.90%"]
+
+## Feature Flag
+ff_[feature]_v1 — OFF by default
 
 ## INVEST: ✅ I ✅ N ✅ V ✅ E ✅ S ✅ T
-*Generated by Phenom Brain | Module: [module] | Skill: story_skill*
+*Generated by Phenom Brain v2.0 | [module] | [date]*
 ```
 
 ### Guardrail
-- **Never push automatically without PM confirmation.** After generating stories, show them to the PM first and ask: "Quality gate passed. Ready to push to PHEM Jira?" Wait for explicit "yes" before calling `createJiraIssue`.
-- If PM says yes → push Epic first, then Stories sequentially
-- If PM says no or wants edits → revise and re-validate before pushing
+- NEVER auto-push without PM confirmation
+- After generation: "Quality gate passed ✅. Ready to push to PHEM Jira? (yes / no / edit)"
+- If yes → push Epic first, then Stories
+- If no → revise, re-validate, re-ask
 
 ---
 
-## Cost model (per epic-decomposition)
+## Validator Rules (Auto-runs after generation)
 
-Assumptions: Claude Sonnet 4.6, base input $3/MTok, cached input $0.30/MTok,
-output $15/MTok.
+Reject and redraft if:
 
-| Layer | Tokens | Cost per call (cached path) |
-|---|---|---|
-| Foundation (Tier 1) | ~2,500 | 2,500 × $0.30 / 1M = **$0.00075** |
-| Module Brain (Tier 2) | ~3,000 | 3,000 × $0.30 / 1M = **$0.00090** |
-| Episodic (Tier 3, not cached) | ~1,500 | 1,500 × $3 / 1M = **$0.0045** |
-| Request body | ~500 | **$0.0015** |
-| Output (6 stories ≈ 3,500 tokens) | ~3,500 | 3,500 × $15 / 1M = **$0.0525** |
-| **Total per epic decomposition** | | **≈ $0.06** |
+| Rule | Check |
+|------|-------|
+| Persona | `primary_persona` must be in `01_personas.md` canonical list |
+| Module | Must be in `00_taxonomy.md` |
+| ACs | Minimum 3 ACs; at least 1 `unhappy` kind |
+| NFRs | No `"TBD"` without written justification |
+| Compliance | GDPR/EEOC/DPDP overlay applied when PII/decisioning touched |
+| Analytics | `events` list not empty when UI behavior changes |
+| Job Story | Must follow "When... I want... so that..." format |
+| Size | No story > 5 engineering days; auto-split if larger |
+| SDD spec | `feature_flag` name must be present in Detailed mode |
+| OKR link | FY27 OKR metric must be referenced |
+| Circular dep | No two stories blocking each other |
 
-Naive equivalent (no caching, no routing, no RAG — dump ~100K tokens):
+---
 
-| | Tokens | Cost |
-|---|---|---|
-| Input (full wiki dump) | ~100,000 | 100,000 × $3 / 1M = **$0.30** |
-| Output | ~3,500 | **$0.0525** |
-| **Naive total** | | **≈ $0.35** |
+## Prompt Template (Copy This into Cursor)
 
-**Net reduction: ~83% cost (and ~6x faster latency).** Headline number for
-the deck can be rounded to **"~85% cost reduction"** or, with hour-long TTL
-+ stricter retrieval, **~90%+**.
+### For a single feature (Brief):
+```
+@modules/form-builder/00_overview.md
+@modules/form-builder/01_personas.md
+@modules/form-builder/06_roadmap_fy27.md
+@foundation/04_story_format.md
+@skills/story_skill.md
+
+Feature: [Describe the feature in 2-3 sentences]
+Module: [Apply Platform / Config Self Serve / Phenom Forms]
+Initiative: [From roadmap — e.g., "Initiative 1: Agentic AI Features"]
+FY27 OKR target: [e.g., "Incomplete Rate <5%"]
+
+Generate: 1 Epic + [N] Stories.
+Format: Brief
+Ask before pushing to Jira.
+```
+
+### For SDD engineering handoff (Detailed):
+```
+@modules/form-builder/00_overview.md
+@modules/form-builder/01_personas.md
+@modules/form-builder/03_constraints.md
+@modules/form-builder/06_roadmap_fy27.md
+@foundation/04_story_format.md
+@foundation/05_invest_rubric.md
+@skills/story_skill.md
+
+Feature: [Describe feature]
+Module: [module]
+Initiative: [initiative name]
+
+Generate: 1 Epic + [N] Stories.
+Format: Detailed (SDD spec included — for engineering handoff)
+Include: API contracts, feature flag name, test scenarios, NFRs, analytics events.
+Ask before pushing to Jira.
+```
+
+---
+
+## Cost Model (Optimized Loading)
+
+| What loaded | Tokens | Cost per story |
+|-------------|--------|---------------|
+| Story Loader (6 core files) | ~9,000 | ~$0.03 |
+| Full Brain (@phenom-product-brain) | ~100,000 | ~$0.30 |
+| **Saving with smart loading** | **91,000 tokens** | **90% cheaper** |
+
+Use `@loaders/story_loader.md` for minimal context loading on day-to-day use.
+Use full Brain only for VP demos or complex cross-module stories.
