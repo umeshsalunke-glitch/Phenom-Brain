@@ -1,96 +1,107 @@
-# Form Builder — Analytics Surface (today + gap)
+# Forms / Apply — Metrics, OKRs & Analytics
 
-This file is critical because the demo Initiative is about **Form Analytics**.
+> Source: FY27 AOP + Real Confluence Analytics Events
+> Last updated: 2026-06-11
 
-## Real Analytics Events (Source: Confluence — Form Analytics Events Structure)
+---
+
+## Core Business KPIs (FY27 Targets)
+
+| Metric | FY25 Actual | FY26 Actual | FY27 Target |
+|--------|------------|------------|------------|
+| Apply Success % | 99.65% | 99.82% | 99.90% |
+| Apply Failure % | 0.35% | 0.18% | 0.10% |
+| Incomplete Rate % | 17.30% | 12.59% | <5% |
+| Tenants with >1% Failure | 77 | 38 | 0 |
+| Tenants with >5% Failure | 10 | 3 | 0 |
+| Avg Defects/month (customer) | 30 | 25 | 15 |
+| SLA Compliance | 92% | 100% | 100% |
+| Dev Dependency % | 45% | 48% | 20% |
+| Apply Customers | 405 | 446 | 600 |
+| Forms Published | 25 | 96 | 250 |
+| Products Embedded | 2 | 4 | 8 |
+| Phenom Apply (No ATS) customers | 0 | 37 | 50 |
+| ATS via Workflow Engine | 2 | 5 | 10 |
+| Onboarding Time (OnboardX) | 24 hrs | 20 hrs | <10 hrs |
+| Support Tickets/month | 30 | 25 | 15 |
+| Customer Commits/month | 4 | 5 | 5 |
+
+---
+
+## Financial KPIs
+
+| Metric | FY26 Actual | FY27 Target |
+|--------|------------|------------|
+| ARR | $8.59M | $10.27M |
+| New Business | $0.90M | $1.89M (+110%) |
+| Upsell | $0.30M | $0.60M (+100%) |
+| Renewal | $0.86M | $1.25M (+45%) |
+| Churn | -$0.08M | -$0.05M |
+
+---
+
+## AI Efficiency KPIs (FY27 Targets)
+
+| Metric | FY27 Target |
+|--------|------------|
+| AI workflow augmentation — User Stories | 10% |
+| AI workflow augmentation — Design | 10% |
+| AI workflow augmentation — Documentation | 10% |
+| Hours saved — User Stories | 2 days/month |
+| Hours saved — Design | 1 day/month |
+| Hours saved — Documentation | 4 days/month |
+| Hours saved — Frontend Dev | 18 hrs/month |
+| Hours saved — Backend Dev | 22 hrs/month |
+| Hours saved — QA Engineer | 28 hrs/month |
+| Cursor adoption | 90% of engineers |
+| Gemini adoption | 100% of engineers |
+
+---
+
+## Real Production Analytics Events
 
 Source: [Confluence — Form Analytics Events Structure](https://phenompeople.atlassian.net/wiki/spaces/PIE/pages/57293111352)
 Last synced: 2026-06-10
 
-These are the **actual production events** fired by the Apply Form / Form Builder today:
-
 | Event Name | Triggered On | Key Data |
 |-----------|-------------|----------|
-| `form_page_open_event` | Page load (first time) | stepId, stepName, totalSteps, formId, formName |
-| `form_step_open_event` | Next button clicked (steps 2+) | stepId, stepName, stepNumber, totalSteps, formId |
+| `form_page_open_event` | Page load (first render) | stepId, stepName, totalSteps, formId, formName |
+| `form_step_open_event` | Next button clicked (steps 2+) | stepId, stepName, stepNumber, totalSteps |
 | `form_step_submit` | Submit button clicked per step | stepId, stepNumber, isLastStep, formData (JSON) |
 | `form_step_submit_error` | Step submit fails | stepId, stepNumber, formData |
-| `form_final_submit` | Full form submitted successfully | stepId, isLastStep, formData (JSON) |
-| `form_submit_error` | Final form submit fails | stepId, stepNumber, formData |
+| `form_final_submit` | Full form submitted successfully | isLastStep, formData (JSON) |
+| `form_submit_error` | Final submit fails | stepId, stepNumber, formData |
 | `form_field_change` | On field blur | stepId, field type, field key, field label, value |
-| `form_file_upload` | File upload success | attachmentType, key, label, fileSize, fileType, fileName |
-| `form_file_upload_error` | File upload fails | attachmentType, key, label, fileSize, fileType, fileName |
-| `form_navigation_button_click` | Next/Previous clicked | stepId, isLastStep, buttonType (Next/Previous) |
+| `form_file_upload` | File upload success | attachmentType, key, fileSize, fileType, fileName |
+| `form_file_upload_error` | File upload fails | attachmentType, key, fileSize, fileType |
+| `form_navigation_button_click` | Next/Previous clicked | stepId, isLastStep, buttonType |
 | `form_crash_failure` | Form crash | stepId, refnum, productName, errorType, errorMessage |
 
 All events carry: `sessionId`, `uniqueId`, `timestamp`, `clientToken`
 
-## What we measure today
+---
 
-- Form page opens (`form_page_open_event`)
-- Form submits (`form_final_submit`)
-- Submit errors (`form_submit_error`, `form_step_submit_error`)
-- Step-level navigation (`form_step_open_event`, `form_navigation_button_click`)
-- Field changes on blur (`form_field_change`)
-- File uploads success/failure
-- Form crash failures
+## Analytics Gaps to Close in FY27 (Initiative 5)
 
-Dashboard: `phenom-analytics:forms-overview` (tenant-scoped).
+These are the FY27 roadmap items for Form Analytics:
 
-## Known gaps (these drive the Initiative)
+1. **Submission dashboards** — per-form submit rates, trends, drop-off visualization
+2. **Field & page-level analytics** — which field caused abandonment
+3. **Usage analytics** — Apply forms AND Simple Forms unified
+4. **A/B testing capability** — test copy, field order, required vs optional
+5. **Incomplete application control** — campaign triggers based on drop-off analytics
 
-1. **Field-level drop-off.** We don't know which field made the candidate
-   leave. Need per-field interaction + abandonment events.
-2. **Segment cohorts.** No breakdown by geo, locale, device, source, campaign,
-   referrer, job category.
-3. **Step-level funnel.** Multi-step forms have no per-step view.
-4. **Time-on-field.** No signal on which fields take too long.
-5. **Error patterns.** We don't aggregate the most common validation errors
-   per field.
-6. **Re-entry rate.** No measure of how often candidates re-enter the form
-   from save-and-resume.
-7. **Predictive signal.** No "this field is hurting your funnel — consider
-   making it optional".
-8. **Recruiter A/B testing.** No experiment harness for forms.
+**Story implication:** When writing stories for Form Analytics, ensure ACs reference the real event names above (`form_final_submit`, `form_field_change`, etc.) and dashboards must tie to the OKR of reducing incomplete rate from 12.59% → <5%.
 
-## Proposed event taxonomy (to fill the gap)
+---
 
-Naming convention: `form_<entity>_<action>` in `snake_case`. All events carry
-`tenant_id`, `form_id`, `form_version`, `geo`, `locale`, `device_class`,
-`referrer`, `campaign_id?`, `session_id` (rotating), `persona`.
+## Monitoring & Alerting (Apply Platform)
 
-Candidate-facing PII is **never** in event payloads; only hashed IDs.
+Source: [Confluence — Apply Critical Alerts](https://phenompeople.atlassian.net/wiki/spaces/PIE/pages/54715909536)
 
-| Event | When it fires | Key properties |
-|---|---|---|
-| `form_opened` | First render of step 1 | source, referrer |
-| `form_step_viewed` | Each step render | step_index, step_name |
-| `form_field_focused` | Field gains focus | field_id, field_type, time_since_step_open_ms |
-| `form_field_blurred` | Field loses focus | field_id, was_valid, attempts |
-| `form_field_validation_error` | Inline error shown | field_id, error_code |
-| `form_field_value_changed` | Value changed (debounced) | field_id, value_present, was_required |
-| `form_step_completed` | Step passes validation, advances | step_index, time_on_step_ms |
-| `form_step_abandoned` | Candidate leaves step (route, tab close, idle > N min) | step_index, last_field_focused, time_on_step_ms, abandon_reason |
-| `form_draft_saved` | Auto-save fires | step_index, fields_filled |
-| `form_resumed` | Candidate returns to draft | gap_ms, device_change |
-| `form_submitted` | Submit successful | duration_ms, retries, success |
-| `form_submit_failed` | Submit error | error_code |
+Key alerts that fire in production:
+- **Average Failure Rate alert** — fires when apply failure % exceeds avg for tenant (P0)
+- **Tenant >5% failure** — immediate escalation (currently 3 tenants, target 0)
+- **HITL coverage** — 100% HITL SOP coverage target vs 15% in Q4'25
 
-## Proposed analytics dashboards
-
-1. **Per-form funnel** — by step, with field-level drop overlay.
-2. **Per-form segment view** — by geo / locale / device / source / campaign.
-3. **Field health view** — error rate, time-on-field, abandonment-after-focus.
-4. **Per-tenant TA leader dashboard** — week-over-week form performance with
-   alerts on regression.
-
-## Predictive recommendation engine (next-step feature)
-
-Phenom AI Core consumes event stream → emits structured recommendations:
-
-- "Making *Field X* optional may recover ~12% of EMEA mobile drops"
-- "Step 3 is 40% above platform p95; consider splitting"
-- "GDPR consent step has 18% drop in DE locale — add purpose statement variant"
-
-Recommendations are **suggestions** for Admin/Recruiter — never auto-applied
-without human review (preserves human-in-the-loop for AEDT/AI Act compliance).
+**SLA:** Time to identify & fix application failure = 2 hours (currently 4 hrs)

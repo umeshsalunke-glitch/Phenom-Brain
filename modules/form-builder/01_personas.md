@@ -1,72 +1,141 @@
-# Form Builder — Persona Map
+# Forms / Apply — Real Personas
 
-Use these personas in Form Builder stories. Always pick a **primary** from
-this list (not "user").
+> Source: FY27 AOP + Product Knowledge
+> Last updated: 2026-06-11
 
-## Primary candidate-side personas
+---
 
-### Candidate (external)
-- **Goals when in a form:** complete with minimum friction; resume on a
-  different device; trust the brand; understand what data is collected and why.
-- **Behaviors:** 70% mobile; ~40% abandon if form > 4 steps or > 6 mins;
-  ~60% drop on file-upload step on slow connections; high sensitivity to
-  perceived bias.
-- **Top complaints from support:** "Form lost my progress", "field forced
-  me to enter data I'd already provided", "couldn't upload my CV on mobile",
-  "didn't know what would happen with my data".
+## External Personas (Customer-Facing)
 
-### Internal Candidate
-- **Goals:** Discover & apply internally fast; minimize visibility risk;
-  re-use existing employee record.
-- **Pain:** Forms don't pre-fill from HRIS; "are my answers visible to my
-  current manager?" uncertainty.
+### 1. Candidate
+**Who:** Job seekers applying to roles via Phenom-powered career sites.
+**Segments:**
+- Standard candidates (desktop, structured apply)
+- Mobile / HVH candidates (hourly/frontline, high-volume hiring — need Voice-to-Fill)
+- Returning candidates (partially completed applications — need Smart Resume)
+- International candidates (30+ locales, RTL languages)
 
-## Primary recruiter-side personas
+**Jobs they need done:**
+- Complete a job application quickly (<5 min target for FY27)
+- Resume a previously started application without starting over
+- Pre-fill their info from existing profile (TDP signals)
+- Apply via mobile without typing long-form answers (Voice-to-Fill)
+- Understand what data is being collected (GDPR/DPDP consent)
 
-### Recruiter
-- **Goal:** Get high-quality applicants without re-asking known fields; see
-  segment-level form performance to fix high-drop forms.
-- **Pain:** Forms feel "owned by Admin"; recruiter can't iterate on copy or
-  order without filing a ticket.
+**Pain points today:**
+- Incomplete rate: 12.59% (target <5%)
+- Average time to apply: 8 min (target 4 min)
+- No voice option on mobile for long answers
+- Losing progress when switching devices
 
-### TA Leader
-- **Goal:** Hit hiring plan; reduce candidate drop; prove form changes drive
-  funnel improvements.
-- **Pain:** "I don't know which form changes worked"; analytics is shallow.
+---
 
-### Talent Marketer
-- **Goal:** Maximize qualified applicants per campaign; A/B test landing-page-
-  to-form flow.
-- **Pain:** Form performance reporting is disconnected from campaign reporting.
+### 2. Recruiter
+**Who:** Internal TA team members who configure pre-screen forms and review applications.
+**Jobs they need done:**
+- Build and configure pre-screen / qualification forms (knockout questions)
+- View candidate application data before submission (RIA)
+- Configure conditional logic without Admin dependency
+- See which candidates failed and why
 
-## Primary admin-side personas
+**Pain points today:**
+- Conditional logic editor is text-rule based — too complex
+- RIA (Recruiter Interface for Applications) has 0.25% failure rate
+- Cannot see field-level analytics on form performance
 
-### Admin (Form Owner)
-- **Goals:** Build / clone / version forms across tenants and sub-tenants;
-  enforce per-geo policy; localize copy.
-- **Pain:** Conditional logic editor is too text-rule heavy; per-geo policy
-  is implicit; preview-on-mobile is awkward; versioning is shallow.
+---
 
-### HRIT
-- **Goals:** Keep ATS write contracts stable when forms change; manage field-
-  to-ATS-field mapping; audit changes.
-- **Pain:** Field map breakage when admin adds custom fields; lack of impact
-  preview before publish.
+### 3. HRIT (HR Information Technology / HR Admin)
+**Who:** Customer-side technical admin who configures and manages forms, apply flows, and tenant settings.
+**This is the PRIMARY UPSELL PERSONA for FY27.**
 
-## Secondary personas (commonly cited in Form Builder stories)
+**Jobs they need done:**
+- Build and publish new apply forms in <1 hour (target)
+- Modify existing configurations WITHOUT engineering help
+- Set up role-based access control for form builders
+- Manage multi-language forms
+- Style forms to inherit parent site branding
+- Apply-level: modify field rules, promotion logic, ATS field mappings
 
-- **Compliance / DPO** — for any PII / consent / decisioning field.
-- **Hiring Manager** — secondary, since forms feed candidate profiles they
-  read later.
-- **Phenom Engineering / SRE** — when changes affect latency budgets.
+**Pain points today:**
+- Dev Dependency at 48% — HRIT still relies on Phenom Engineering for most changes
+- Fear of breaking live forms (needs "Safe Mode" guardrails)
+- No styling inheritance — every form needs manual branding
+- Upsell: 0 Simplified Form upsells in FY26 because HRIT can't self-serve
 
-## Persona-selection heuristic for Form Analytics stories
+**FY27 target:** 100% HRIT customer adoption on self-service tools, dev dependency → 20%
 
-| Story theme | Primary persona | Secondary persona |
-|---|---|---|
-| Reduce candidate drop-off | Candidate | Recruiter, TA Leader |
-| Field-level drop analytics | TA Leader | Recruiter, Talent Marketer |
-| Form A/B testing | Recruiter | TA Leader, Talent Marketer |
-| Save & resume cross-device | Candidate | Admin, HRIT |
-| Per-geo policy templates | Admin | Compliance/DPO, HRIT |
-| Predictive form recommendations | TA Leader | Recruiter, Phenom AI Core team |
+---
+
+### 4. GCC (Global Customer Care)
+**Who:** Phenom's internal customer support/service team that handles customer tickets and config changes.
+**Jobs they need done:**
+- Resolve customer config issues WITHOUT raising a dev ticket
+- Debug apply failures and root-cause in <2 hours (target)
+- Make configuration edits (field rules, logic, ATS mappings) independently
+- Onboard new customers using OnboardX
+- Promote forms across environments (dev → qa → staging → prod)
+
+**Pain points today:**
+- Dev dependency for GCC: 40% (target 20%)
+- Average resolution time (ADR): 7 days (target <5 days)
+- SLA compliance: 100% (maintained, must sustain)
+- Monthly support tickets: 25 (target 15)
+
+---
+
+### 5. OGD (On-Ground Delivery / Implementation)
+**Who:** Phenom's field delivery team that onboards new customers and configures forms for go-live.
+**Jobs they need done:**
+- Onboard new customers for Apply in <10 hours (FY27 target; currently 20 hrs)
+- Configure ATS integrations using OnboardX templates
+- Validate configurations catch errors at design-time, not after go-live
+- Resolve UAT-phase bugs before customer escalations
+
+**Pain points today:**
+- Onboarding time: 20 hrs (target <10 hrs)
+- Customer UAT defects: 25/month (target 15)
+- High manual effort for discovery → config pipeline
+
+---
+
+## Internal Personas
+
+### 6. Engineering (Phenom Dev Team)
+**Jobs they need done:**
+- Get clear, complete, testable stories to build from
+- Understand ATS integration constraints (Workday, SAP, Greenhouse, etc.)
+- Work within Temporal workflow orchestration
+- Leverage AI for code generation, testing, documentation
+
+**FY27 AI context:**
+- Cursor adoption: 90% of engineers
+- Gemini: 100%
+- Expected: 22 hrs/month saved per Backend Dev, 18 hrs/month per Frontend Dev
+
+---
+
+### 7. Product Manager (Umesh Salunke — YOU)
+**Jobs you need done (this Brain serves YOU):**
+- Write effective Epics and Stories from roadmap/requirement inputs
+- Validate stories are INVEST-compliant before handing to dev
+- Push stories to PHEM Jira automatically
+- Track initiative progress against FY27 OKRs
+- Prepare VP-level communication and weekly updates
+
+---
+
+## Persona × Feature Matrix (for story routing)
+
+| Initiative | Primary Persona | Secondary |
+|-----------|----------------|-----------|
+| Smart Resume / Dynamic Form | Candidate | TDP Team |
+| Voice-to-Fill | Candidate (HVH/Mobile) | Accessibility |
+| Apply Success % | GCC, OGD | Engineering |
+| HRIT Self-Serve / Safe Mode | HRIT | GCC |
+| Form Analytics | Recruiter, HRIT | Engineering |
+| Universal Form Engine | Engineering | OGD |
+| Form Embed SDK | HRIT, CRM PM | Engineering |
+| Temporal Migration | Engineering | OGD |
+| OnboardX / 24X | OGD | GCC |
+| FedRamp | Engineering | Compliance/DPO |

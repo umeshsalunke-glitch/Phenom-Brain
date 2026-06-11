@@ -1,0 +1,41 @@
+name: Weekly Brain Refresh
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # Every Monday 6 AM UTC (11:30 AM IST)
+  workflow_dispatch:        # Also allows manual trigger from GitHub UI
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Refresh Form Builder Brain from Confluence + Jira
+        env:
+          ATLASSIAN_EMAIL: ${{ secrets.ATLASSIAN_EMAIL }}
+          ATLASSIAN_API_TOKEN: ${{ secrets.ATLASSIAN_API_TOKEN }}
+          ATLASSIAN_DOMAIN: phenompeople.atlassian.net
+        run: |
+          python3 scripts/build_brain_from_confluence.py --module form-builder
+          # Uncomment to add more modules:
+          # python3 scripts/build_brain_from_confluence.py --module crm
+          # python3 scripts/build_brain_from_confluence.py --module chatbot
+
+      - name: Commit and push updated files
+        run: |
+          git config user.email "brain-bot@phenom.com"
+          git config user.name "Phenom Brain Bot"
+          git add -A
+          git diff --staged --quiet || git commit -m "chore: weekly Brain refresh $(date +%Y-%m-%d)"
+          git push
